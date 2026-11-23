@@ -4,7 +4,7 @@ Model
 =====
 
 The cvxlab.Model class includes all the main package APIs necessary to
-generate, handle and solve the numerical model.
+generate, handle, and solve the numerical model.
 
 .. autoclass:: cvxlab.Model
    :no-members:
@@ -18,8 +18,6 @@ Model initialization and setup
 .. automethod:: cvxlab.Model.initialize_model_environment
 .. automethod:: cvxlab.Model.refresh_database_and_initialize_problem
 .. automethod:: cvxlab.Model.run_model
-.. automethod:: cvxlab.Model.uncertainty_settings
-.. automethod:: cvxlab.Model.run_uncertainty
 
 
 Model data management methods
@@ -47,3 +45,4 @@ Helper methods
 .. automethod:: cvxlab.Model.set
 .. automethod:: cvxlab.Model.variable
 .. automethod:: cvxlab.Model.check_model_results
+.. automethod:: cvxlab.Model.show_model_summary

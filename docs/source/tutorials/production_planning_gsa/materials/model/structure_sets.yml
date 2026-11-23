@@ -6,10 +6,8 @@ Attributes:
     filters:
         type: [profit, energy, material]
 
-Scenarios_energy:
+Availability_energy:
     description: energy availability scenarios | inter-problem set
-    split_problem: True
 
-Scenarios_material:
+Availability_material:
     description: material availability scenarios | inter-problem set
-    split_problem: True

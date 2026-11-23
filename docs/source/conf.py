@@ -9,7 +9,7 @@
 from importlib.metadata import version as pkg_version
 
 project = 'CVXlab'
-copyright = '2025, Matteo V. Rocco'
+copyright = '2025-2026, Matteo V. Rocco'
 author = 'Matteo V. Rocco'
 github_url = "https://github.com/cvxlab/cvxlab"
 pypi_url = "https://pypi.org/project/cvxlab/"
@@ -35,17 +35,14 @@ extensions = [
     "sphinx.ext.mathjax",  # Add this for math rendering
     "sphinxcontrib.mermaid",  # For mermaid diagrams
     'sphinx_tabs.tabs',  # For tabbed content
+    'sphinx_design',  # Homepage cards and responsive grids
     'myst_nb',  # For Jupyter Notebook support
-    # 'myst_parser',  # For Markdown files (.md)
 ]
 
 source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',
 }
-
-templates_path = ['_templates']
-exclude_patterns = []
 
 # Do not execute notebooks during doc build
 nb_execution_mode = "off"
@@ -79,10 +76,9 @@ html_theme_options = {
     ],
     "navigation_with_keys": True,
     "show_toc_level": 2,
-    "show_nav_level": 3,   # sinistra: navigation tree
-    "navigation_depth": 4,
     "navbar_center": ["navbar-nav"],
-    "header_links_before_dropdown": 7,
+    "navbar_align": "content",
+    "header_links_before_dropdown": 6,
 }
 html_static_path = ['_static']
 html_css_files = ['custom.css']

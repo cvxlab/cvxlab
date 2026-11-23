@@ -1,7 +1,7 @@
 production:
     description: products supply
     type: endogenous
-    coordinates: [Products, Scenarios_energy, Scenarios_material]
+    coordinates: [Products]
     variables_info:
         x:
             Products: 
@@ -34,7 +34,7 @@ products_data:
 energy_avail:
     description: availability scenarios for energy
     type: exogenous
-    coordinates: [Scenarios_energy]
+    coordinates: [Availability_energy]
     uncertainty_enabled: True
     variables_info:
         E:
@@ -42,7 +42,7 @@ energy_avail:
 material_avail:
     description: availability scenarios for material
     type: exogenous
-    coordinates: [Scenarios_material]
+    coordinates: [Availability_material]
     uncertainty_enabled: True
     variables_info:
         M:
@@ -50,7 +50,7 @@ material_avail:
 total_profit:
     description: total profit
     type: endogenous
-    coordinates: [Scenarios_energy, Scenarios_material, Attributes]
+    coordinates: [Attributes]
     variables_info:
         P:
             uncertainty_measure: True

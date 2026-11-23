@@ -1,9 +1,113 @@
-/* Make sphinx-tabs match the active PyData theme palette. */
-.sphinx-tabs-tablist {
-  border-bottom: 1px solid var(--pst-color-border, #444);
-  gap: 0.35rem;
+@import url("https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+:root {
+  --pst-font-family-base: "Ubuntu", system-ui, sans-serif;
+  --pst-font-family-heading: "Ubuntu", system-ui, sans-serif;
+  --pst-font-family-monospace: "Ubuntu Mono", monospace;
 }
 
+/* Homepage: centered introduction followed by section cards. */
+/* Cover the whole viewport on the homepage, including the outer margins. */
+body:has(.cvxlab-home) {
+  isolation: isolate;
+}
+
+/* Keep opacity on the background layer, leaving text and cards opaque. */
+body:has(.cvxlab-home)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("background.png") center / cover no-repeat;
+  filter: grayscale(0.2) contrast(1.25);
+  opacity: 0.3;
+}
+
+[data-theme="dark"] body:has(.cvxlab-home)::before {
+  filter: grayscale(1) invert(1);
+  opacity: 0.16;
+}
+
+.cvxlab-home > h1 {
+  margin: 1.5rem 0;
+  text-align: center;
+  font-size: 3rem;
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+}
+
+.cvxlab-accent {
+  color: #000;
+  background-color: #c3ecf5; /* Pale cyan derived from the logo. */
+  padding: 0.04em 0.14em;
+  line-height: 1.15;
+  border-radius: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.cvxlab-home-intro {
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+.cvxlab-intro-divider {
+  width: 4rem;
+  margin: 1.5rem auto;
+  border: 0;
+  border-top: 2px solid var(--pst-color-primary);
+  opacity: 0.4;
+}
+
+.cvxlab-home-intro ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.cvxlab-home-intro li {
+  margin-bottom: 0.6rem;
+}
+
+.cvxlab-home-meta {
+  margin-bottom: 2rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--pst-color-text-muted);
+}
+
+.cvxlab-section-cards .sd-card {
+  border-radius: 0.75rem;
+  box-shadow: none !important;
+}
+
+.cvxlab-section-cards .sd-card-title {
+  color: var(--pst-color-primary);
+}
+
+.cvxlab-section-cards .sd-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cvxlab-section-cards .sd-card-title a:hover {
+  text-decoration: underline;
+}
+
+.cvxlab-section-cards .sd-card:hover,
+.cvxlab-section-cards .sd-card:focus-within {
+  border-color: var(--pst-color-primary);
+}
+
+/* Emphasize top-level navigation titles. */
+.navbar-nav > .nav-item > .nav-link {
+  font-weight: 500;
+}
+
+/* Make sphinx-tabs match the active PyData theme palette. */
 .sphinx-tabs-tab {
   background: var(--pst-color-surface, #f5f5f5) !important;
   color: var(--pst-color-text-base, inherit) !important;
@@ -30,10 +134,6 @@
   border-radius: 0 0.4rem 0.4rem 0.4rem;
 }
 
-[data-theme="dark"] .sphinx-tabs-tablist {
-  border-bottom-color: var(--pst-color-border, #4a4a4a);
-}
-
 [data-theme="dark"] .sphinx-tabs-tab {
   background: #18181b !important;
   color: var(--pst-color-text-base, #f5f5f5) !important;
@@ -49,4 +149,49 @@
 [data-theme="dark"] .sphinx-tabs-panel {
   background: #0f0f10 !important;
   border-color: #52525b !important;
+}
+
+/* Render the guided-interface menu as a readable, responsive tree. */
+.gui-menu-tree {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--pst-color-surface, #f5f5f5);
+  border: 1px solid var(--pst-color-border, #c9c9c9);
+  border-radius: 0.4rem;
+}
+
+.gui-menu-tree ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.gui-menu-tree ul ul {
+  margin-left: 0.4rem;
+  padding-left: 1.4rem;
+  border-left: 4px solid var(--pst-color-border, #c9c9c9);
+}
+
+.gui-menu-tree li {
+  position: relative;
+  margin: 0.45rem 0;
+}
+
+.gui-menu-tree ul ul > li::before {
+  position: absolute;
+  top: 0.8em;
+  left: -1.4rem;
+  width: 1rem;
+  border-top: 4px solid var(--pst-color-border, #c9c9c9);
+  content: "";
+}
+
+.gui-menu-tree code {
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .gui-menu-tree {
+  background: #18181b;
+  border-color: #3f3f46;
 }
