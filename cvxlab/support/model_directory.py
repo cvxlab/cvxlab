@@ -9,6 +9,7 @@ from typing import Optional
 
 import dill
 import pandas as pd
+import yaml
 
 from pathlib import Path
 
@@ -111,7 +112,6 @@ def create_model_dir(
             else Defaults.DefaultStructures.XLSX_TEMPLATE_COLUMNS_UNCERTAINTY
         )
         template_file_name = config_files.SETUP_XLSX_FILE
-
         files.dict_to_excel_headers(
             dict_name=structure_mapping,
             excel_dir_path=model_dir_path,
@@ -122,6 +122,14 @@ def create_model_dir(
         msg = f"Unsupported template file type '{settings_file_type}'."
         files.logger.error(msg)
         raise ValueError
+
+    if uncertainty:
+        _generate_yaml_template(
+            structure=Defaults.DefaultStructures.UNCERTAINTY_SETTINGS_STRUCTURE[1],
+            model_dir_path=model_dir_path,
+            file_name=Defaults.ConfigFiles.UNCERTAINTY_SETTINGS_FILE,
+            header=Defaults.DefaultStructures.UNCERTAINTY_SETTINGS_STRUCTURE[0],
+        )
 
     if include_user_defined_templates:
         copy_user_defined_templates(model_dir_path)
@@ -180,13 +188,22 @@ def _generate_yaml_template(
                     value = ", ".join([item.__name__ for item in value])
                     yaml_lines.append(f"{indent_str}{key}: {value}")
                 elif value[0] is optional_key:
-                    if isinstance(value[1], dict):
+                    if isinstance(value[1], dict) and value[1]:
                         yaml_lines.append(f"{indent_str}{key}: # optional ")
                         yaml_lines.extend(
                             _convert_to_yaml(value[1], indent + 1))
                     elif isinstance(value[1], type):
                         value = f"{value[1].__name__} # optional"
                         yaml_lines.append(f"{indent_str}{key}: {value}")
+                    else:
+                        line = yaml.safe_dump(
+                            {key: value[1]},
+                            sort_keys=False,
+                        ).strip()
+                        yaml_lines.append(f"{indent_str}{line} # optional")
+
+            elif value is None:
+                yaml_lines.append(f"{indent_str}{key}: null")
 
         return yaml_lines
 

@@ -1,5 +1,6 @@
 """Tools for collecting uncertain parameters from exogenous data tables."""
 
+__author__ = "Valeria Baiocco"
 
 from typing import Any
 

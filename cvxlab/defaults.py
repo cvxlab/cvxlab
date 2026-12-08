@@ -96,6 +96,7 @@ class Defaults:
         INSTANCES_DIR = 'instances'
         CUSTOM_OPERATORS_FILE_NAME = 'user_defined_operators.py'
         CUSTOM_CONSTANTS_FILE_NAME = 'user_defined_constants.py'
+        UNCERTAINTY_SETTINGS_FILE = 'uncertainty_settings.yml'
 
     class Labels:
         """Default labels and field names for dictionary keys and dataframes.
@@ -437,6 +438,25 @@ class Defaults:
             'false': False, 'False': False, 'FALSE': False,
         }
 
+        # Uncertainty settings
+        UNCERTAINTY_SETTINGS_STRUCTURE = (
+            "# Uncertainty analysis settings",
+            {
+                "sampling_method": None,
+                "sampling_kwargs": (OPTIONAL, {}),
+                "gsa_method": (OPTIONAL, None),
+                "gsa_kwargs": (OPTIONAL, {}),
+                "groups": (OPTIONAL, False),
+                "measures": (OPTIONAL, None),
+                "scenarios": (OPTIONAL, None),
+                "save_samples": (OPTIONAL, True),
+                "save_measures": (OPTIONAL, True),
+                "save_gsa": (OPTIONAL, True),
+                "temp_save": (OPTIONAL, True),
+                "file_format": (OPTIONAL, "xlsx"),
+            }
+        )
+
     class SymbolicDefinitions:
         """Allowed constants and operators for symbolic problem definitions.
 
@@ -715,7 +735,7 @@ class Defaults:
 
         UNCERTAIN_PARAMETER_NAME_TEMPLATE = "table: {table_name}; id: {row_id}"
 
-        # default names in salin
+        # default names in salib
         SALIB_RESULTS_NAME_COL = "names"
         SALIB_GROUPS_NAME = "groups"
 

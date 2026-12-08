@@ -1008,75 +1008,44 @@ class Model():
         """
         return self.core.index.fetch_set_data(set_key=name)
 
-    def uncertainty_settings(
-        self,
-        sampling_method: str,
-        gsa_method: str,
-        groups: bool = False,
-        sampling_kwargs: dict[str, Any] | None = None,
-        gsa_kwargs: dict[str, Any] | None = None,
-        measures: list[str] | None = None,
-        scenarios: list[str] | None = None,
-        save_samples: bool = True,
-        save_measures: bool = True,
-        save_gsa: bool = True,
-        temp_save: bool = True,
-        file_format: str = "xlsx",
+    def _load_uncertainty_settings(
+            self,
+            uncertainty_settings_path: Optional[str | Path] = None,
     ) -> None:
-        """Configure uncertainty sampling and global sensitivity analysis.
+        """Load and validate uncertainty-analysis settings from YAML."""
 
-        Validates the selected sampling/GSA configuration and stores it in an
-        :class:`UncertaintySettings` instance.
+        if uncertainty_settings_path is None:
+            file_path = (
+                Path(self.paths.model_dir)
+                / Defaults.ConfigFiles.UNCERTAINTY_SETTINGS_FILE
+            )
+        else:
+            file_path = Path(uncertainty_settings_path)
 
-        Attributes:
-            sampling_method: SALib sampling method used to generate uncertain input
-                configurations.
-            gsa_method: SALib global sensitivity analysis method. If None, uncertainty
-                runs can be performed without computing sensitivity indices.
-            sampling_kwargs: Method-specific keyword arguments passed to the selected
-                SALib sampling function.
-            gsa_kwargs: Method-specific keyword arguments passed to the selected SALib
-                analysis function.
-            groups: Whether uncertainty groups are included in the sampling problem.
-            measures: Model-output measures selected for GSA. If None, all available
-                uncertainty measures are considered.
-            scenarios: Model scenarios selected for GSA. If None, all available
-                scenarios are considered.
-            save_samples: Whether generated uncertainty samples are exported.
-            save_measures: Whether model outputs collected across uncertainty runs are
-                exported.
-            save_gsa: Whether global sensitivity analysis results are exported.
-            temp_save: Whether collected model outputs are progressively saved during
-                uncertainty runs.
-            file_format: File format used to export uncertainty samples, model outputs,
-                and GSA results.
-
-        Raises:
-            ValueError: If the uncertainty-analysis configuration is invalid.
-            TypeError: If one or more settings have an invalid type.
-        """
-        self.core.uncertainty.validate_gsa_configuration(
-            sampling_method=sampling_method.lower(),
-            gsa_method=gsa_method.lower(),
-            method_kwargs=gsa_kwargs or {},
+        settings = self.files.load_structured_file(
+            file_name=file_path.name,
+            dir_path=file_path.parent,
         )
 
-        self._uncertainty_settings = UncertaintySettings(
+        if not isinstance(settings, dict) or not settings:
+            raise ValueError(
+                f"Missing or invalid uncertainty settings in '{file_path}'."
+            )
+
+        uncertainty_cfg = UncertaintySettings(
             logger=self.logger,
             uncertainty_enabled=self.is_uncertainty_analysis,
-            sampling_method=sampling_method,
-            gsa_method=gsa_method,
-            groups=groups,
-            sampling_kwargs=sampling_kwargs,
-            gsa_kwargs=gsa_kwargs,
-            measures=measures,
-            scenarios=scenarios,
-            save_samples=save_samples,
-            save_measures=save_measures,
-            save_gsa=save_gsa,
-            temp_save=temp_save,
-            file_format=file_format,
+            **settings,
         )
+
+        if uncertainty_cfg.gsa_method is not None:
+            self.core.uncertainty.validate_gsa_configuration(
+                sampling_method=uncertainty_cfg.sampling_method,
+                gsa_method=uncertainty_cfg.gsa_method,
+                method_kwargs=uncertainty_cfg.gsa_kwargs,
+            )
+
+        self._uncertainty_settings = uncertainty_cfg
 
     def run_uncertainty(
         self,
@@ -1085,6 +1054,7 @@ class Model():
         solution_mode: Defaults.LiteralTypes.SolutionMode = 'parallel',
         scenarios_idx: Optional[List[int] | int] = None,
         n_parallel: Optional[int] = None,
+        uncertainty_settings_path: Optional[str | Path] = None,
         # arguments for solver settings
         solver: Optional[str | dict[str, str]] = None,
         solver_verbose: bool | dict[str, bool] = False,
@@ -1108,8 +1078,9 @@ class Model():
     ) -> None:
         """Run the model over the configured uncertainty samples.
 
-      The method executes the full uncertainty-analysis workflow using the
-      configuration previously defined through ``Model.uncertainty_settings()``.
+        The method executes the full uncertainty-analysis workflow using the
+        configuration loaded from the ``uncertainty_settings.yml`` file
+        located in the model directory.
 
       Unless ``existing_data=True``, the input data from xlsx files are loaded and validated.
       The sampling design is then initialized, the model problem structure is
@@ -1134,6 +1105,9 @@ class Model():
           scenarios_idx: Scenario indices to solve. If None, all available
               scenarios are considered.
           n_parallel: how many model instances run in parallel, defaults to 1
+          uncertainty_settings_path: optional path to uncertainty settings yml
+          e.g. in case of multiple models sharing the same settings. If None, 
+          the default settings file in the model directory is used.
           solver: CVXPY solver name, or solver mapping for multiple sub-problems.
           solver_verbose: Whether solver output is displayed.
           solver_settings: Additional solver-specific settings.
@@ -1157,6 +1131,7 @@ class Model():
               inconsistent with the model configuration.
       """
 
+        self._load_uncertainty_settings(uncertainty_settings_path)
         uncertainty_cfg = self._uncertainty_settings
 
         if not self.is_uncertainty_analysis:

@@ -44,7 +44,7 @@ class UncertaintySettings:
         logger: Logger,
         uncertainty_enabled: bool,
         sampling_method: str,
-        gsa_method: str,
+        gsa_method: str | None = None,
         sampling_kwargs: dict[str, Any] | None = None,
         gsa_kwargs: dict[str, Any] | None = None,
         groups: bool = False,
@@ -80,19 +80,21 @@ class UncertaintySettings:
                 "'sampling_method' must be a string."
             )
 
-        if not isinstance(gsa_method, str):
-            raise TypeError(
-                "'gsa_method' must be a string."
-            )
+        if gsa_method is not None:
+            if not isinstance(gsa_method, str):
+                raise TypeError(
+                    "'gsa_method' must be a string or None."
+                )
 
-        if gsa_method is None:
-            self.logger.warning(
+            gsa_method = gsa_method.lower()
+
+        else:
+            self.logger.info(
                 "Uncertainty analysis | No GSA method configured. "
-                "Sampling and model runs will be completed without computing  global sensitivity analysis idexes."
+                "Sensitivity analysis will be skipped."
             )
 
         sampling_method = sampling_method.lower()
-        gsa_method = gsa_method.lower()
 
         # ------------------------------------------------------------------
         # Method kwargs
