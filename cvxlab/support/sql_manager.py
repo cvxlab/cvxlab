@@ -83,9 +83,9 @@ class SQLManager:
         return []
 
     @property
-    def is_uncertainty_enabled(self) -> bool:
+    def is_uncertainty_analysis(self) -> bool:
         """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+        return self.settings.is_uncertainty_analysis
 
     def open_connection(self) -> None:
         """Open a connection to the SQLite database.
@@ -599,7 +599,8 @@ class SQLManager:
             self.logger.warning(
                 f"SQLite table '{table_name}' already has {num_entries} rows.")
             if not util.get_user_confirmation(
-                f"Delete all {'entries' if column_name is None else f'entries in column {column_name}'} from {table_name}?"
+                f"Delete all {'entries' if column_name is None else f'entries in column {column_name}'} from {
+                    table_name}?"
             ):
                 self.logger.debug(
                     f"SQLite table '{table_name}' - NOT overwritten.")
@@ -842,8 +843,8 @@ class SQLManager:
             placeholders = ', '.join(['?'] * len(dataframe.columns))
             query = f"""
                 INSERT INTO {table_name} ({', '.join(
-                    f'"{col}"' for col in dataframe.columns
-                )}) 
+                f'"{col}"' for col in dataframe.columns
+            )}) 
                 VALUES ({placeholders})
             """
 
@@ -853,7 +854,7 @@ class SQLManager:
             non_coordinate_cols = [
                 id_field, values_field]
 
-            if self.is_uncertainty_enabled:
+            if self.is_uncertainty_analysis:
                 non_coordinate_cols.extend(
                     [ub_field, lb_field, is_uncertain_field, group_name_field])
 

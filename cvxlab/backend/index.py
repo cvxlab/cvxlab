@@ -83,7 +83,7 @@ class Index:
     @property
     def is_uncertainty_analysis(self) -> bool:
         """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+        return self.settings.is_uncertainty_analysis
 
     @property
     def sets_split_problem_dict(self) -> Dict[str, str]:
@@ -281,6 +281,27 @@ class Index:
 
         return data_tables_inter_problem_sets
 
+    def _detect_uncertainty(self, fields: set[str]) -> bool:
+        """Detect uncertainty support from the model structure fields."""
+        uncertainty = Defaults.UncertaintySettings
+
+        required_fields = {
+            uncertainty.UNCERTAINTY_ENABLED_KEY,
+            uncertainty.UNCERTAINTY_MEASURE_KEY,
+        }
+
+        detected_fields = required_fields.intersection(fields)
+
+        if detected_fields and detected_fields != required_fields:
+            msg = (
+                "Incomplete uncertainty configuration. "
+                f"Missing fields: {sorted(required_fields - detected_fields)}."
+            )
+            self.logger.error(msg)
+            raise exc.SettingsError(msg)
+
+        return detected_fields == required_fields
+
     def load_and_validate_structure(
             self,
             data_structure_key: str,
@@ -315,6 +336,27 @@ class Index:
 
         source = self.settings.model_settings_from
 
+        if data_structure_key not in (config.SETUP_INFO[0], config.SETUP_INFO[1]):
+            msg = "Data structure key not recognized. Available keys: " \
+                f"{config.SETUP_INFO}."
+            self.logger.error(msg)
+            raise exc.SettingsError(msg)
+
+        self.logger.debug(
+            f"Loading and validating '{data_structure_key}' data structure "
+            f"from '{source}' source.")
+
+        data, fields = self.files.load_data_structure(
+            structure_key=data_structure_key,
+            source=source,
+            dir_path=self.paths.model_dir,
+            return_metadata=True,
+        )
+        # Detect uncertainty support
+        if data_structure_key == config.SETUP_INFO[1]:
+            self.settings.is_uncertainty_analysis = self._detect_uncertainty(
+                fields)
+
         structures_mapping = {
             config.SETUP_INFO[0]: (SetTable, structures.SET_STRUCTURE[1]),
             config.SETUP_INFO[1]: (
@@ -325,24 +367,7 @@ class Index:
             ),
         }
 
-        if data_structure_key in structures_mapping:
-            object_class, validation_structure = \
-                structures_mapping[data_structure_key]
-        else:
-            msg = "Data structure key not recognized. Available keys: " \
-                f"{config.SETUP_INFO}."
-            self.logger.error(msg)
-            raise exc.SettingsError(msg)
-
-        self.logger.debug(
-            f"Loading and validating '{data_structure_key}' data structure "
-            f"from '{source}' source.")
-
-        data = self.files.load_data_structure(
-            structure_key=data_structure_key,
-            source=source,
-            dir_path=self.paths.model_dir,
-        )
+        object_class, validation_structure = structures_mapping[data_structure_key]
 
         # Backward-compatibility: convert deprecated 'integer: true/false' to 'variable_domain'
         # Must run before validate_data_structure so 'integer' is not flagged as unexpected.
@@ -628,12 +653,6 @@ class Index:
 
             if table_uncertainty_enabled:
 
-                # uncertainty support must be enabled globally in Model
-                if not self.is_uncertainty_analysis:
-                    problems[f"{table_key}.{uncertainty_enabled_key}"] = (
-                        f"'{uncertainty_enabled_key}=True' requires the model "
-                        "to be initialized with uncertainty=True."
-                    )
                 # only exogenous tables can be uncertain
                 if data_table.type != allowed_var_types["EXOGENOUS"]:
                     problems[f"{table_key}.{uncertainty_enabled_key}"] = (

@@ -25,6 +25,7 @@ _SESSION_PARAM_NAMES = {
     'force_overwrite',
     'table_key_list',
     'scenarios_idx',
+    'uncertainty'
 }
 
 

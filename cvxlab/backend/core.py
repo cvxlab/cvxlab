@@ -120,7 +120,12 @@ class Core:
     @property
     def is_uncertainty_analysis(self) -> bool:
         """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+        return self.settings.is_uncertainty_analysis
+
+    @property
+    def is_uncertainty_run(self) -> bool:
+        """Return whether an uncertainty analysis is being executed."""
+        return self.settings.is_uncertainty_run
 
     def _initialize_problems_variables(self) -> None:
         """Initialize data structures for handling problem variables.
@@ -141,7 +146,7 @@ class Core:
         with self.logger.log_timing(
             message="Generating data structures for endogenous data tables...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             # generate dataframes and cvxpy var for endogenous data tables
             # and for variables with type defined by problem linking logic
@@ -233,7 +238,7 @@ class Core:
         with self.logger.log_timing(
             message="Generating data structures for all variables and constants...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             for var_key, variable in self.index.variables.items():
                 variable: Variable
@@ -340,7 +345,7 @@ class Core:
             message=f"Fetching data from '{Defaults.ConfigFiles.SQLITE_DATABASE_FILE}' "
                 "to cvxpy exogenous variables...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             filter_header = Defaults.Labels.FILTER_DICT_KEY
             cvxpy_var_header = Defaults.Labels.CVXPY_VAR
@@ -749,10 +754,10 @@ class Core:
 
                 self.logger.info(
                     msg,
-                    enabled=not self.is_uncertainty_analysis,
+                    enabled=not self.is_uncertainty_run,
                 )
 
-                if self.is_uncertainty_analysis:
+                if self.is_uncertainty_run:
                     self.cvxpy_uncertain_exogenous_data_to_database(
                         force_overwrite=True, suppress_warnings=True)
 
@@ -812,7 +817,7 @@ class Core:
                     msg += f"| Exporting endogenous data to database."
                     self.logger.info(
                         msg,
-                        enabled=not self.is_uncertainty_analysis)
+                        enabled=not self.is_uncertainty_run)
 
                     # only endogenous data tables that are actually used in the
                     # problem are exported to avoid that data are overwritten in
@@ -970,11 +975,11 @@ class Core:
                     scenario_label = '-'.join(map(str, scenario_coords))
                     self.logger.info(
                         message=f"Solving integrated problems | Scenario {scenario_coords}",
-                        enabled=not self.is_uncertainty_analysis)
+                        enabled=not self.is_uncertainty_run)
                 else:
                     self.logger.info(
                         message="Solving integrated problems",
-                        enabled=not self.is_uncertainty_analysis)
+                        enabled=not self.is_uncertainty_run)
 
                 iter_count = 0
                 all_errors = {table: [] for table in tables_to_check}
@@ -995,14 +1000,14 @@ class Core:
                             self.logger.info(
                                 message=f"Iteration count: {iter_count} | "
                                 f"iterations limit: {maximum_iterations}",
-                                enabled=not self.is_uncertainty_analysis,
+                                enabled=not self.is_uncertainty_run,
                             )
 
                             if iter_count >= 1:
 
                                 self.logger.info(
                                     message="Creating copy of database from previous iteration.",
-                                    enabled=not self.is_uncertainty_analysis
+                                    enabled=not self.is_uncertainty_run
                                 )
 
                                 self.files.copy_file_to_destination(
@@ -1015,7 +1020,7 @@ class Core:
 
                                 self.logger.info(
                                     message="Updating exogenous variables data from previous iteration.",
-                                    enabled=not self.is_uncertainty_analysis
+                                    enabled=not self.is_uncertainty_run
                                 )
 
                                 self._data_to_cvxpy_exogenous_vars(
@@ -1057,7 +1062,7 @@ class Core:
                             self.logger.info(
                                 message="Problems solved successfully. Exporting data to "
                                 "SQLite database.",
-                                enabled=not self.is_uncertainty_analysis)
+                                enabled=not self.is_uncertainty_run)
 
                             self.cvxpy_endogenous_data_to_database(
                                 scenarios_idx=scenario,
@@ -1070,7 +1075,7 @@ class Core:
                                 self.logger.info(
                                     message="Setting convergence thresholds as relative "
                                     "tolerances of tables scales.",
-                                    enabled=not self.is_uncertainty_analysis)
+                                    enabled=not self.is_uncertainty_run)
 
                                 # must be done for scenarios_idx only
                                 with db_handler(self.sqltools):
@@ -1086,7 +1091,7 @@ class Core:
                                     for table_key in tables_to_check
                                 }
 
-                                if self.is_uncertainty_analysis:
+                                if self.is_uncertainty_run:
                                     self.cvxpy_uncertain_exogenous_data_to_database(
                                         force_overwrite=True, suppress_warnings=True)
 
@@ -1128,7 +1133,7 @@ class Core:
                             if tables_above_max:
                                 self.logger.info(
                                     message="Numerical convergence NOT reached",
-                                    enabled=not self.is_uncertainty_analysis,
+                                    enabled=not self.is_uncertainty_run,
                                 )
                                 conv_log("\n".join(lines))
                             else:
@@ -1140,7 +1145,7 @@ class Core:
                                     message=f"Numerical convergence reached | "
                                     f"Scenario {scenario_coords} | "
                                     f"Iterations: {iter_count} ",
-                                    enabled=not self.is_uncertainty_analysis,
+                                    enabled=not self.is_uncertainty_run,
                                 )
                                 break
 
@@ -1569,7 +1574,7 @@ class Core:
         with self.logger.log_timing(
             message="Checking exogenous data coherence...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             null_entries = {}
             column_to_inspect = Defaults.Labels.VALUES_FIELD['values'][0]
@@ -1586,8 +1591,7 @@ class Core:
                     ):
                         continue
 
-                    if self.is_uncertainty_analysis:
-
+                    if self.is_uncertainty_run:
                         table_df = self.sqltools.table_to_dataframe(
                             table_name=table_name)
                         deterministic_df = self.uncertainty.uncertainty_datahandler.get_deterministic_values_df(
@@ -1617,6 +1621,11 @@ class Core:
                         f"Data coherence check | Table '{table}' | "
                         f"NULLs at id rows: {rows}."
                     )
+                if self.is_uncertainty_analysis and not self.is_uncertainty_run:
+                    self.logger.error(
+                        "Uncertainty analysis activated |  Deterministic runs require all exogenous 'values' to be filled."
+                    )
+
                 raise exc.MissingDataError(
                     "Data coherence check | NULL entries found in "
                     f"data tables: {list(null_entries.keys())}"
@@ -1644,7 +1653,7 @@ class Core:
         with self.logger.log_timing(
             message="Loading and validating symbolic problem...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             self.problem.load_symbolic_problem_from_file(force_overwrite)
             self.problem.add_implicit_symbolic_expressions()

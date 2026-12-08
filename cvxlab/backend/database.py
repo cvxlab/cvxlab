@@ -88,7 +88,7 @@ class Database:
     @property
     def is_uncertainty_analysis(self) -> bool:
         """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+        return self.settings.is_uncertainty_analysis
 
     def _create_blank_sets_xlsx_file(self) -> None:
         """Create a blank Excel file for getting sets information.

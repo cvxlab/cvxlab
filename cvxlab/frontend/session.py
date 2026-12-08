@@ -32,14 +32,11 @@ class SessionConfig:
     force_overwrite: bool = False
     table_key_list: list[str] = field(default_factory=list)
     scenarios_idx: list[int] | int | None = None
+    uncertainty: bool = False
 
     @property
     def model_dir_name(self) -> str:
         return self.model_kwargs.get('model_dir_name', 'model')
-
-    @property
-    def uncertainty(self) -> bool:
-        return bool(self.model_kwargs.get("uncertainty", False))
 
     @property
     def main_dir_path(self) -> str:

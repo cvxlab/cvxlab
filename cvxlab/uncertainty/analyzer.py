@@ -163,8 +163,10 @@ class UncertaintyAnalyzer:
                     f"Available measures: {available_measures}."
                 )
 
-        has_scenarios = scenario_col in measures_df.columns
-
+        has_scenarios = (
+            scenario_col in measures_df.columns
+            and measures_df[scenario_col].notna().any()
+        )
         if has_scenarios:
             available_scenarios = sorted(
                 measures_df[scenario_col]

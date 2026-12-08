@@ -214,9 +214,9 @@ class Problem:
         return problem_tables_variables
 
     @property
-    def is_uncertainty_analysis(self) -> bool:
-        """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+    def is_uncertainty_run(self) -> bool:
+        """Return whether an uncertainty analysis is being executed."""
+        return self.settings.is_uncertainty_run
 
     def create_cvxpy_variable(
         self,
@@ -1463,7 +1463,7 @@ class Problem:
         with self.logger.log_timing(
             message="Generating cvxpy numerical problem/s...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             if self.symbolic_problem is None:
                 msg = "Symbolic problem must be loaded before generating numerical problems."
@@ -1476,14 +1476,14 @@ class Problem:
                     if not util.get_user_confirmation("Overwrite numerical problem?"):
                         self.logger.info(
                             message="Numerical problem NOT overwritten.",
-                            enabled=not self.is_uncertainty_analysis,
+                            enabled=not self.is_uncertainty_run,
                         )
 
                         return
                 else:
                     self.logger.info(
                         message="Numerical problem overwritten.",
-                        enabled=not self.is_uncertainty_analysis,
+                        enabled=not self.is_uncertainty_run,
                     )
             else:
                 self.logger.debug(
@@ -2046,7 +2046,7 @@ class Problem:
 
             self.logger.info(
                 msg,
-                enabled=not self.is_uncertainty_analysis
+                enabled=not self.is_uncertainty_run
             )
 
             if solver_settings.get('verbose'):
@@ -2056,7 +2056,7 @@ class Problem:
             report = settings.pop("report", False)
 
             if report and settings.get("solver") == "GUROBI" \
-                    and not self.is_uncertainty_analysis:
+                    and not self.is_uncertainty_run:
                 model_path = (
                     self.paths.model_dir / f"gurobi_scenario_{scenario}.lp"
                 )
@@ -2067,7 +2067,7 @@ class Problem:
             if (
                 report
                 and settings.get("solver") == "GUROBI"
-                and not self.is_uncertainty_analysis
+                and not self.is_uncertainty_run
                 and cvxpy_problem.status in (
                     cp.INFEASIBLE,
                     cp.INFEASIBLE_INACCURATE,
@@ -2087,7 +2087,7 @@ class Problem:
 
             self.logger.info(
                 message=f"Problem status: '{cvxpy_problem.status}'",
-                enabled=not self.is_uncertainty_analysis,
+                enabled=not self.is_uncertainty_run,
             )
 
             problem_dataframe.at[scenario, status_header] = \

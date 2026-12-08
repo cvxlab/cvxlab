@@ -784,7 +784,8 @@ class FileManager:
             structure_key: str,
             source: str,
             dir_path: Path | str,
-    ) -> Dict:
+            return_metadata: bool = False,
+    ) -> Dict | tuple[Dict, set[str]]:
         """Load a data structure from YAML or Excel source.
 
         Args:
@@ -814,6 +815,9 @@ class FileManager:
                 self.logger.error(msg)
                 raise exc.SettingsError(msg)
 
+            if return_metadata:
+                fields = util.get_nested_dict_keys(data)
+
         elif source == 'xlsx':
             file_name = Defaults.ConfigFiles.SETUP_XLSX_FILE
             raw_data_dict = self.excel_to_dataframes_dict(
@@ -827,6 +831,9 @@ class FileManager:
                 df=raw_data,
                 replace_nans=True,
             )
+
+            if return_metadata:
+                fields = set(raw_data.columns)
 
             if raw_data.empty:
                 msg = f"Excel tab '{structure_key}' is empty."
@@ -853,6 +860,8 @@ class FileManager:
             self.logger.error(msg)
             raise exc.SettingsError(msg)
 
+        if return_metadata:
+            return data, fields
         return data
 
     def validate_data_structure(

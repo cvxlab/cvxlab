@@ -568,4 +568,44 @@ def weibull_distribution(
     return weib_parameter
 
 
+@operator('int')
+def round_to_integer(
+        var: cp.Parameter | cp.Expression,
+) -> cp.Parameter:
+    """Round each element of a scalar, vector, or matrix to the nearest integer.
+
+    This function performs element-wise rounding of the numerical values
+    associated with the input variable, preserving its original shape.
+    Values exactly halfway between two integers are rounded to the nearest
+    even integer.
+
+    Args:
+        var (cp.Parameter | cp.Expression): The scalar, vector, or matrix
+            containing the values to be rounded.
+
+    Returns:
+        cp.Parameter: A new parameter with the same shape as the input,
+            containing the rounded integer values.
+
+    Raises:
+        TypeError: If the input is not a cvxpy Parameter or Expression.
+        ValueError: If the input has no assigned numerical value.
+
+    Note:
+        This operator performs numerical rather than symbolic rounding.
+        Therefore, the input must have assigned numerical values at the
+        time of problem generation.
+    """
+    if not isinstance(var, (cp.Parameter, cp.Expression)):
+        raise TypeError(
+            "Passed item must be a cvxpy Parameter or Expression.")
+
+    if var.value is None:
+        raise ValueError("Passed item values cannot be None.")
+
+    rounded = np.round(np.asarray(var.value))
+
+    return cp.Parameter(shape=rounded.shape, value=rounded)
+
+
 OPERATORS = _OPERATORS_REGISTRY

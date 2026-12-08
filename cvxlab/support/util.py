@@ -80,6 +80,24 @@ def validate_selection(
             f"of: {', '.join(valid_selections)}.")
 
 
+def get_nested_dict_keys(dictionary: Dict) -> set[str]:
+    """Collect all keys from a nested dictionary.
+
+    Args:
+        dictionary (Dict): Dictionary to inspect.
+
+    Returns:
+        set[str]: Unique keys collected from all nesting levels.
+    """
+    keys = set(dictionary.keys())
+
+    for value in dictionary.values():
+        if isinstance(value, dict):
+            keys.update(get_nested_dict_keys(value))
+
+    return keys
+
+
 def items_in_list(
         items: Any,
         control_list: Any,

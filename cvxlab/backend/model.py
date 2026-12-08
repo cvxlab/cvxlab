@@ -55,7 +55,6 @@ class Model():
             self,
             model_dir_name: str = 'model',
             main_dir_path: Optional[str] = None,
-            uncertainty: bool = False,
             model_settings_from: Defaults.LiteralTypes.SettingsSource = 'xlsx',
             detailed_validation: bool = False,
             use_existing_data: bool = False,
@@ -131,7 +130,6 @@ class Model():
                 logger=self.logger,
                 log_level=log_level,
                 model_name=model_dir_name,
-                uncertainty=uncertainty,
                 model_settings_from=model_settings_from,
                 use_existing_data=use_existing_data,
                 multiple_input_files=multiple_input_files,
@@ -226,7 +224,12 @@ class Model():
     @property
     def is_uncertainty_analysis(self) -> bool:
         """Return whether uncertainty-analysis functionality is enabled."""
-        return self.settings.uncertainty
+        return self.settings.is_uncertainty_analysis
+
+    @property
+    def is_uncertainty_run(self) -> bool:
+        """Return whether an uncertainty analysis is being executed."""
+        return self.settings.is_uncertainty_run
 
     @property
     def uncertainty_samples(self) -> pd.DataFrame | None:
@@ -336,7 +339,7 @@ class Model():
             self.core.index.check_variables_coherence()
             self.core.index.fetch_foreign_keys_to_data_tables()
 
-            if self.settings.uncertainty:
+            if self.is_uncertainty_analysis:
                 self.core.uncertainty.uncertainty_datahandler.check_uncertainty_measure_variables_are_scalar()
 
     def _initialize_blank_data_structure(self) -> None:
@@ -469,6 +472,7 @@ class Model():
             table_key_list: Exogenous data table keys to load. If None, all
                 exogenous input data tables are loaded.
         """
+
         if table_key_list is None:
             table_key_list = []
 
@@ -555,6 +559,10 @@ class Model():
             force_overwrite (bool, optional): Whether to overwrite/update
                 existing data without asking user permission. Defaults to False.
         """
+
+        if self.is_uncertainty_analysis:
+            self.settings.is_uncertainty_run = False
+
         sqlite_db_file = Defaults.ConfigFiles.SQLITE_DATABASE_FILE
 
         self.logger.info(
@@ -655,6 +663,19 @@ class Model():
         """
         # Normalize deprecated arguments (keeps Model.run_model body clean)
 
+        if self.is_uncertainty_analysis:
+
+            if self.is_uncertainty_run:
+                msg = (
+                    "Before running again the model, in deterministic mode, "
+                    "call refresh_database_and_initialize_problem()."
+                )
+                self.logger.error(msg)
+                raise exc.SettingsError(msg)
+
+            if self.settings.use_existing_data:
+                self._initialize_problems(force_overwrite=True)
+
         solution_mode = BackwardCompat.run_model_params(
             solution_mode=solution_mode, kwargs=kwargs, logger=self.logger
         )
@@ -693,12 +714,12 @@ class Model():
 
         self.logger.info(
             msg,
-            enabled=not self.is_uncertainty_analysis)
+            enabled=not self.is_uncertainty_run)
 
         with self.logger.log_timing(
             message="Solving numerical problems...",
             level='info',
-            enabled=not self.is_uncertainty_analysis,
+            enabled=not self.is_uncertainty_run,
         ):
             self.core.solve_numerical_problems(
                 force_overwrite=force_overwrite,
@@ -758,9 +779,18 @@ class Model():
                 suppress_warnings=suppress_warnings
             )
 
+        if self.is_uncertainty_analysis and not self.is_uncertainty_run:
+            self.files.copy_file_to_destination(
+                path_destination=self.paths.sqlite_database.parent,
+                path_source=self.paths.sqlite_database.parent,
+                file_name=self.paths.sqlite_database.name,
+                file_new_name=Defaults.ConfigFiles.SQLITE_DATABASE_FILE_DET,
+                force_overwrite=True,
+            )
+
     def generate_input_data_files(
             self,
-            table_key_list: List[str] = [],
+            table_key_list: List[str] | None = None,
             values_cleanup: bool = True,
     ) -> None:
         """Generate blank Excel files for data input.
@@ -790,11 +820,13 @@ class Model():
             exc.SettingsError: If any of the specified table keys are invalid
                 (i.e., not exogenous data tables).
         """
+        if table_key_list is None:
+            table_key_list = []
+
         input_files_dir_path = Path(self.paths.input_data_dir)
 
         if not input_files_dir_path.exists():
             msg = "Input data directory missing. Initialize blank data "
-            "structure first."
             self.logger.error(msg)
             raise exc.SettingsError(msg)
 
@@ -1127,13 +1159,19 @@ class Model():
 
         uncertainty_cfg = self._uncertainty_settings
 
+        if not self.is_uncertainty_analysis:
+            msg = "The model is not configured for uncertainty analysis."
+            self.logger.error(msg)
+            raise exc.SettingsError(msg)
+
         if uncertainty_cfg is None:
             raise ValueError(
                 "No uncertainty analysis configured. "
                 "Call model.uncertainty_settings(...) before analyze_uncertainty()."
             )
 
-        # prova
+        self.settings.is_uncertainty_run = True
+
         self.core.load_and_validate_symbolic_problem(
             force_overwrite=force_overwrite,
         )

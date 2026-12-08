@@ -231,7 +231,6 @@ class UncertaintyParallelRunner:
         return {
             "model_dir_name": self.model.paths.model_dir.name,
             "main_dir_path": str(self.model.paths.model_dir.parent),
-            "uncertainty": True,
             "use_existing_data": True,
             "log_level": self.model.settings.log_level,
         }
@@ -337,6 +336,8 @@ def _run_uncertainty_worker(
         **model_init_kwargs,
         _sqlite_database_path=config["database_path"],
     )
+
+    worker_model.settings.is_uncertainty_run = True
 
     worker_model.core.uncertainty.uncertainty_samples = config["samples"]
 
