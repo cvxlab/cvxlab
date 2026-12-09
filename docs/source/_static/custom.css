@@ -1,32 +1,38 @@
-@import url("https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 
 :root {
-  --pst-font-family-base: "Ubuntu", system-ui, sans-serif;
-  --pst-font-family-heading: "Ubuntu", system-ui, sans-serif;
+  --pst-font-family-base: "IBM Plex Sans", system-ui, sans-serif;
+  --pst-font-family-heading: "IBM Plex Sans", system-ui, sans-serif;
   --pst-font-family-monospace: "Ubuntu Mono", monospace;
 }
 
 /* Homepage: centered introduction followed by section cards. */
 /* Cover the whole viewport on the homepage, including the outer margins. */
 body:has(.cvxlab-home) {
+  --cvxlab-grid-dot: rgba(16, 68, 150, 0.18);
+  --cvxlab-card-background: #f3f6f9;
+  --cvxlab-card-border: #c4cfd8;
   isolation: isolate;
 }
 
-/* Keep opacity on the background layer, leaving text and cards opaque. */
+/* A faint technical dot grid across the homepage. */
 body:has(.cvxlab-home)::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("background.png") center / cover no-repeat;
-  filter: grayscale(0.2) contrast(1.25);
-  opacity: 0.3;
+  background-image: radial-gradient(
+    circle, var(--cvxlab-grid-dot) 0.8px, transparent 1px
+  );
+  background-size: 28px 28px;
+  background-position: center top;
 }
 
-[data-theme="dark"] body:has(.cvxlab-home)::before {
-  filter: grayscale(1) invert(1);
-  opacity: 0.16;
+[data-theme="dark"] body:has(.cvxlab-home) {
+  --cvxlab-grid-dot: rgba(148, 190, 210, 0.2);
+  --cvxlab-card-background: var(--pst-color-on-background);
+  --cvxlab-card-border: var(--pst-color-border);
 }
 
 .cvxlab-home > h1 {
@@ -79,13 +85,23 @@ body:has(.cvxlab-home)::before {
   color: var(--pst-color-text-muted);
 }
 
-.cvxlab-section-cards .sd-card {
+.cvxlab-section-cards > .sd-row > .sd-col > .sd-card {
+  background-color: var(--cvxlab-card-background);
+  border: 1.5px solid var(--cvxlab-card-border);
   border-radius: 0.75rem;
   box-shadow: none !important;
 }
 
+.cvxlab-section-cards > .sd-row > .sd-col > .sd-card > .sd-card-body {
+  background-color: transparent;
+}
+
 .cvxlab-section-cards .sd-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   color: var(--pst-color-primary);
+  font-size: 1.15rem;
 }
 
 .cvxlab-section-cards .sd-card-title a {
@@ -97,7 +113,6 @@ body:has(.cvxlab-home)::before {
   text-decoration: underline;
 }
 
-.cvxlab-section-cards .sd-card:hover,
 .cvxlab-section-cards .sd-card:focus-within {
   border-color: var(--pst-color-primary);
 }

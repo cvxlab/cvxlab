@@ -1,0 +1,8 @@
+{# Keep the years and author's name in sync with copyright in conf.py. #}
+{% if show_copyright and copyright %}
+  {% set years, name = copyright.split(', ', 1) %}
+  <p class="copyright">
+    &copy; Copyright {{ years }},
+    <a href="https://www.energia.polimi.it/en/people/rocco-matteo-vincenzo-2/">{{ name }}</a>.
+  </p>
+{% endif %}

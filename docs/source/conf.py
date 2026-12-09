@@ -36,6 +36,7 @@ extensions = [
     "sphinxcontrib.mermaid",  # For mermaid diagrams
     'sphinx_tabs.tabs',  # For tabbed content
     'sphinx_design',  # Homepage cards and responsive grids
+    'sphinx_copybutton',  # Copy code blocks to the clipboard
     'myst_nb',  # For Jupyter Notebook support
 ]
 
@@ -43,6 +44,8 @@ source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',
 }
+
+templates_path = ['_templates']
 
 # Do not execute notebooks during doc build
 nb_execution_mode = "off"
@@ -79,6 +82,7 @@ html_theme_options = {
     "navbar_center": ["navbar-nav"],
     "navbar_align": "content",
     "header_links_before_dropdown": 6,
+    "footer_start": ["cvxlab-copyright", "sphinx-version"],
 }
 html_static_path = ['_static']
 html_css_files = ['custom.css']
@@ -87,4 +91,5 @@ myst_enable_extensions = [
 ]
 exclude_patterns = [
     "tutorials/**/materials/**",
+    "tutorials/input_output_analysis_mario/input_output_analysis_mario copy.rst",
 ]

@@ -43,6 +43,7 @@ docs = [
     "sphinxcontrib-mermaid",
     "sphinx-tabs",
     "sphinx-design",
+    "sphinx-copybutton",
     "myst-nb>=1.0.0",
 ]
 solvers = [

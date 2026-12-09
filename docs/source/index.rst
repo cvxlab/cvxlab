@@ -42,77 +42,41 @@ Algebraic modelling :accent:`laboratory` |br| in Python
    :gutter: 3
    :class-container: cvxlab-section-cards
 
-   .. grid-item-card:: Get Started
+   .. grid-item-card:: :octicon:`rocket;1.4em` Get Started
 
-      Set up your environment with the :doc:`installation guide <installation>`,
-      then build, solve, and inspect your first model in the
-      :doc:`quick start <quick_start>`.
+      Install CVXlab and build your first algebraic model.
 
-   .. grid-item-card:: User Guide
-      :link: user_guide
-      :link-type: doc
-      :link-alt: Read the user guide
+      .. code-block:: bash
 
-      Follow the full modeling workflow, from conceptual definition
-      to results export.
+         pip install cvxlab
 
-   .. grid-item-card:: API Reference
-      :link: api_reference
-      :link-type: doc
-      :link-alt: Browse the API reference
+      - :doc:`Installation guide <installation>`
+      - :doc:`Quick start <quick_start>`
 
-      Look up ``cvxlab.Model`` constructor, utility functions, symbolic operators,
-      constants, and defaults.
+   .. grid-item-card:: :octicon:`book;1.4em` Documentation
 
-   .. grid-item-card:: Resources
-      :link: resources
-      :link-type: doc
-      :link-alt: Explore tutorials and resources
+      Explore the workflow, technical reference, and practical examples.
 
-      Learn through :ref:`tutorials <tutorials>`, explore published models, 
-      and find related research.
+      - :doc:`User Guide <user_guide>`
+      - :doc:`API Reference <api_reference>`
+      - :ref:`Tutorials <tutorials>`
+      - :doc:`Project <project>`
 
-   .. grid-item-card:: Project
-      :link: project
-      :link-type: doc
-      :link-alt: Explore the project
-      :columns: 12
+   .. grid-item-card:: :octicon:`quote;1.4em` Cite CVXlab
 
-      Explore release changes in the :doc:`changelog <changelog>`, or help improve
-      CVXlab through the :doc:`contributing guide <contributing>`.
+      If you use CVXlab in your work, please cite the following paper:
+
+      Rocco, M. V. (2026).
+      `CVXlab: a Python framework for reproducible, database-centred algebraic
+      modelling workflows <https://doi.org/10.1016/j.softx.2026.103297>`_.
+      *SoftwareX*, **36**, 103297.
 
 
-.. grid:: 1 1 2 2
-   :gutter: 3
-   :margin: 5 0 0 0
-   :class-container: cvxlab-section-cards
+   .. grid-item-card:: :octicon:`info;1.4em` About CVXlab
 
-   .. grid-item-card:: Cite CVXlab
+      Learn about the institution supporting CVXlab and its open-source license.
 
-      .. _citing:
-
-      If you use CVXlab in your work, cite the software version you used through
-      the `Zenodo record <https://doi.org/10.5281/zenodo.20644006>`_.
-
-      .. dropdown:: BibTeX
-
-         .. code-block:: bibtex
-
-            @software{rocco_cvxlab_2026,
-              author    = {Rocco, Matteo V.},
-              title     = {{CVXlab}},
-              version   = {1.1.0},
-              year      = {2026},
-              publisher = {Zenodo},
-              doi       = {10.5281/zenodo.20644006},
-              url       = {https://doi.org/10.5281/zenodo.20644006}
-            }
-
-   .. grid-item-card:: About CVXlab
-
-      Developed by `Matteo V. Rocco <https://www.energia.polimi.it/en/people/rocco-matteo-vincenzo-2/>`_,
-      Associate Professor at *SESAM group*, `Department of Energy, Politecnico di Milano
-      <https://www.energia.polimi.it/en/>`_.
+      Supporting institution: `Politecnico di Milano <https://www.polimi.it/en>`_
 
       Released under the `Apache License 2.0 <http://www.apache.org/licenses/>`_.
 
