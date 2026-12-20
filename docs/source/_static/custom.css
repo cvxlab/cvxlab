@@ -78,6 +78,11 @@ body:has(.cvxlab-home)::before {
   margin-bottom: 0.6rem;
 }
 
+.cvxlab-home-intro .sd-octicon {
+  margin-right: 0.35rem;
+  color: var(--pst-color-text-muted);
+}
+
 .cvxlab-home-meta {
   margin-bottom: 2rem;
   text-align: center;

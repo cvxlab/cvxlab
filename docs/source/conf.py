@@ -85,6 +85,7 @@ html_theme_options = {
     "footer_start": ["cvxlab-copyright", "sphinx-version"],
 }
 html_static_path = ['_static']
+html_favicon = '_static/CVXlab_logo_light.png'
 html_css_files = ['custom.css']
 myst_enable_extensions = [
     "colon_fence",
