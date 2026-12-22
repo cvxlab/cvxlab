@@ -92,5 +92,4 @@ myst_enable_extensions = [
 ]
 exclude_patterns = [
     "tutorials/**/materials/**",
-    "tutorials/input_output_analysis_mario/input_output_analysis_mario copy.rst",
 ]

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Reviewed the user guide, API reference, and existing tutorials for clarity,
+  grammar, and consistency; corrected example settings and refreshed tutorial
+  materials without changing package functionality.
+- Added an in-progress twin MARIO/CVXlab tutorial on electricity-supply scenarios,
+  using fictitious CVXlab inputs to illustrate the model and scenario shocks.
+
 ## [1.1.0] - 5 August 2026
 
 ### Added

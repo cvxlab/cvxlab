@@ -18,11 +18,10 @@ Algebraic modelling :accent:`laboratory` |br| in Python
 
       <hr class="cvxlab-intro-divider">
 
-   - **Define models** using symbolic expressions and *YAML* or *Excel* settings.
-   - **Manage data** in *SQLite*, keeping model structure separate from numerical data.
-   - **Solve models** through a *CVXPY*-based numerical engine.
-   - **Connect models** with managed data exchange in *parallel*, *sequential*,
-     and *integrated* solution modes.
+   - :octicon:`code-square;1em` **Define models.** Settings and Expressions in YAML or Excel.
+   - :octicon:`database;1em` **Organize data.** Centralized data management in SQLite.
+   - :octicon:`cpu;1em` **Solve problems.** Powerful `CVXPY <https://www.cvxpy.org/>`_ engine embedded.
+   - :octicon:`git-branch;1em` **Connect models.** Parallel, sequential, or integrated workflows.
 
 .. container:: cvxlab-home-meta
 
@@ -60,7 +59,6 @@ Algebraic modelling :accent:`laboratory` |br| in Python
       - :doc:`User Guide <user_guide>`
       - :doc:`API Reference <api_reference>`
       - :ref:`Tutorials <tutorials>`
-      - :doc:`Project <project>`
 
    .. grid-item-card:: :octicon:`quote;1.4em` Cite CVXlab
 
@@ -76,9 +74,8 @@ Algebraic modelling :accent:`laboratory` |br| in Python
 
       Learn about the institution supporting CVXlab and its open-source license.
 
-      Supporting institution: `Politecnico di Milano <https://www.polimi.it/en>`_
-
-      Released under the `Apache License 2.0 <http://www.apache.org/licenses/>`_.
+      - Supporting institution: `Politecnico di Milano <https://www.polimi.it/en>`_
+      - Released under the `Apache License 2.0 <http://www.apache.org/licenses/>`_
 
 
 .. toctree::

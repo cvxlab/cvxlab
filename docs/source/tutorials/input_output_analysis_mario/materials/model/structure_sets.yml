@@ -1,18 +1,18 @@
 products:
     description: products included in the SUT domain. 
-    filters:
-        type: [power]
-    aggregations: [medium, high]
 
 accounts:
     description: include technologies and demand categories.
     filters:
         category: [intermediate, final]
-        type: [power]
-    aggregations: [medium, high]
+
+region:
+    description: define domestic and foreign regions.
+    filters:
+        category: [domestic, foreign]
 
 extensions:
-    description: includes factors of production and environmental flows
+    description: includes factors of production and environmental flows.
     filters:
         category: [value_added, environmental_flows]
 

@@ -5,7 +5,7 @@ make_0:
     type: exogenous
     coordinates: [products, accounts]
     variables_info: 
-        V_0: 
+        S_0: 
             accounts:
                 dim: rows
                 filters: {category: intermediate}
@@ -35,13 +35,13 @@ imports_0:
     type: exogenous
     coordinates: [products, accounts]
     variables_info: 
-        M_u_0: 
+        IMP_a_0: 
             products:
                 dim: rows
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        M_y_0: 
+        IMP_y_0: 
             products:
                 dim: rows
             accounts:
@@ -53,28 +53,21 @@ extensions_0:
     type: exogenous
     coordinates: [extensions, accounts]
     variables_info: 
-        F_u_0: 
+        V_a_0: 
             extensions:
                 dim: rows
                 filters: {category: value_added}
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        F_y_0: 
-            extensions:
-                dim: rows
-                filters: {category: value_added}
-            accounts:
-                dim: cols
-                filters: {category: final}
-        R_u_0: 
+        E_a_0: 
             extensions:
                 dim: rows
                 filters: {category: environmental_flows}
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        R_y_0: 
+        E_y_0: 
             extensions:
                 dim: rows
                 filters: {category: environmental_flows}
@@ -87,7 +80,7 @@ total_demand_0:
     type: exogenous
     coordinates: [products]
     variables_info: 
-        Q_0: 
+        X_c_0: 
             products:
                 dim: rows
 
@@ -96,7 +89,7 @@ total_activity_0:
     type: exogenous
     coordinates: [accounts]
     variables_info: 
-        X_0: 
+        X_a_0: 
             accounts:
                 dim: rows
                 filters: {category: intermediate}
@@ -105,11 +98,11 @@ total_activity_0:
 # Coefficients calculation
 
 delta_make:
-    description: changes in make table
+    description: make coefficients changes
     type: exogenous
     coordinates: [products, accounts, scenarios]
-    variables_info: 
-        delta_d: 
+    variables_info:
+        delta_s:
             blank_fill: 0
             accounts:
                 dim: rows
@@ -142,14 +135,14 @@ delta_imports:
     type: exogenous
     coordinates: [products, accounts, scenarios]
     variables_info: 
-        delta_m_u: 
+        delta_imp_a: 
             blank_fill: 0
             products:
                 dim: rows
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        delta_M_y: 
+        delta_IMP_y: 
             blank_fill: 0
             products:
                 dim: rows
@@ -173,12 +166,12 @@ sum_vector_y:
 
 # Data processing variables
 
-market_shares:
+coefficients_make:
     description: market shares table
     type: {data_processing: endogenous, impact_analysis: exogenous}
     coordinates: [products, accounts, scenarios]
     variables_info: 
-        d: 
+        s: 
             blank_fill: 0
             accounts:
                 dim: rows
@@ -186,7 +179,7 @@ market_shares:
             products:
                 dim: cols
 
-use_coefficients:
+coefficients_use:
     description: use and final demand coefficients table
     type: {data_processing: endogenous, impact_analysis: exogenous}
     coordinates: [products, accounts, scenarios]
@@ -199,12 +192,12 @@ use_coefficients:
                 dim: cols
                 filters: {category: intermediate}
 
-imports_coefficients:
+coefficients_imports:
     description: imports coefficients table
     type: {data_processing: endogenous, impact_analysis: exogenous}
     coordinates: [products, accounts, scenarios]
     variables_info: 
-        m_u: 
+        imp_a: 
             blank_fill: 0
             products:
                 dim: rows
@@ -212,12 +205,12 @@ imports_coefficients:
                 dim: cols
                 filters: {category: intermediate}
 
-extensions_coefficients:
+coefficients_extensions:
     description: value added and environmental coefficients table
     type: {data_processing: endogenous, impact_analysis: exogenous}
     coordinates: [extensions, accounts, scenarios]
     variables_info: 
-        f: 
+        v: 
             blank_fill: 0
             extensions:
                 dim: rows
@@ -225,7 +218,7 @@ extensions_coefficients:
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        r: 
+        e: 
             blank_fill: 0
             extensions:
                 dim: rows
@@ -234,6 +227,19 @@ extensions_coefficients:
                 dim: cols
                 filters: {category: intermediate}
 
+use_final:
+    description: final demand table
+    type: {data_processing: endogenous, impact_analysis: exogenous}
+    coordinates: [products, accounts, scenarios]
+    variables_info:
+        Y:
+            blank_fill: 0
+            products:
+                dim: rows
+            accounts:
+                dim: cols
+                filters: {category: final}
+
 # Results of the impact assessment 
 
 total_demand:
@@ -241,7 +247,7 @@ total_demand:
     type: endogenous
     coordinates: [products, scenarios]
     variables_info: 
-        Q: 
+        X_c: 
             products:
                 dim: rows
 
@@ -250,7 +256,7 @@ total_activity:
     type: endogenous
     coordinates: [accounts, scenarios]
     variables_info: 
-        X: 
+        X_a: 
             accounts:
                 dim: rows
                 filters: {category: intermediate}
@@ -260,15 +266,15 @@ make:
     type: endogenous
     coordinates: [products, accounts, scenarios]
     variables_info: 
-        V: 
+        S: 
             accounts:
                 dim: rows
                 filters: {category: intermediate}
             products:
                 dim: cols
 
-use:
-    description: use and final demand table
+use_intermediate:
+    description: use table
     type: endogenous
     coordinates: [products, accounts, scenarios]
     variables_info: 
@@ -278,25 +284,18 @@ use:
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        Y:
-            products:
-                dim: rows
-            accounts:
-                dim: cols
-                filters: {category: final}
-
 imports:
     description: imports table
     type: endogenous
     coordinates: [products, accounts, scenarios]
     variables_info: 
-        M_u: 
+        IMP_a: 
             products:
                 dim: rows
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        M_y: 
+        IMP_y: 
             products:
                 dim: rows
             accounts:
@@ -308,28 +307,21 @@ extensions:
     type: endogenous
     coordinates: [extensions, accounts, scenarios]
     variables_info: 
-        F_u: 
+        V_a: 
             extensions:
                 dim: rows
                 filters: {category: value_added}
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        F_y: 
-            extensions:
-                dim: rows
-                filters: {category: value_added}
-            accounts:
-                dim: cols
-                filters: {category: final}
-        R_u: 
+        E_a: 
             extensions:
                 dim: rows
                 filters: {category: environmental_flows}
             accounts:
                 dim: cols
                 filters: {category: intermediate}
-        R_y: 
+        E_y: 
             extensions:
                 dim: rows
                 filters: {category: environmental_flows}
